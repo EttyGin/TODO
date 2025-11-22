@@ -8,3 +8,4 @@ class TodoSchema(BaseModel):
     title: str
     description: str | None = None
     completed: bool = False
+    tag: str | None = None

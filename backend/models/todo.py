@@ -12,3 +12,4 @@ class Todo(Base):
     title = Column(String, nullable=False)
     description = Column(String)
     completed = Column(Boolean, default=False)
+    tag = Column(String, nullable=True)

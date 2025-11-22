@@ -23,6 +23,7 @@ class TodoRepository:
     def create(self, todo_data: TodoSchema):
         """Create a new todo."""
         todo = Todo(**todo_data.model_dump(exclude_unset=True))
+        
         self.db.add(todo)
         self.db.commit()
         self.db.refresh(todo)

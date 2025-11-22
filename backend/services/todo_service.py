@@ -27,6 +27,7 @@ class TodoService:
         """Create a new todo."""
         return self.repo.create(todo_in)
 
+
     def update_todo(self, todo_id: int, todo_in: TodoSchema):
         """Update an existing todo."""
         return self.repo.update(todo_id, todo_in)
