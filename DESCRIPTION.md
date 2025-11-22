@@ -1,41 +1,117 @@
 Project summary and brief explanations
 
-Backend (backend/app)
+Backend (backend/)
 
-- core/database.py: SQLAlchemy engine, session and Base.
-- models/todo.py: ORM model `Todo` with id, title, completed.
-- schemas/todo.py: Pydantic schemas `TodoCreate` and `TodoRead` used for validation/serialization.
-- repositories/todo_repo.py: Database operations: get_all, create, delete. Single responsibility: direct DB access.
-- services/todo_service.py: Business logic layer. Calls repository functions; here it's thin but exists to separate concerns.
-- api/dependencies.py: `get_db` dependency that yields a DB session for routes.
-- api/routes/todos.py: FastAPI router exposing three endpoints: GET /todos, POST /todos, DELETE /todos/{id}.
-- main.py: FastAPI app instance, registers router, ensures tables are created on startup.
+- core/config.py: Configuration and environment settings
+- core/db.py: SQLAlchemy engine, session and Base
+- core/migrations/: Alembic database migrations
+  
+- models/todo.py: ORM model `Todo` with many-to-many relationship to Tags
+- models/tag.py: ORM model `Tag` with many-to-many relationship to Todos
 
-Frontend (frontend)
+- schemas/todo.py: Pydantic schemas for validation/serialization, includes embedded TagSchema
+- schemas/tag.py: Pydantic schemas for Tag API
 
-- package.json / tsconfig.json: Vite + TypeScript setup. Run `npm install` then `npm run dev`.
-- index.html: app root and Vite entry.
-- src/main.tsx: React entry point, renders `<App/>`.
-- src/App.tsx: Top-level layout.
-- src/pages/TodosPage.tsx: Page to list, add and delete todos. Uses `useTodos` hook.
-- src/components/TodoItem.tsx: Presentational component for a todo item and delete button.
-- src/services/api.ts: Axios wrapper calling `http://localhost:8000/todos` for fetch/create/delete.
-- src/hooks/useTodos.ts: Custom hook that loads todos, exposes add/delete/refetch.
-- src/types.ts: TypeScript types for Todo DTOs.
-- src/style.css: Minimal styling.
+- repositories/todo_repository.py: CRUD operations for Todos, including tag management
+- repositories/tag_repository.py: CRUD operations for Tags
+
+- services/todo_service.py: Business logic for Todos, delegates to repositories
+- services/tag_service.py: Business logic for Tags, delegates to repositories
+
+- routers/todo_router.py: FastAPI router for Todo endpoints, including tag association endpoints
+- routers/tag_router.py: FastAPI router for Tag endpoints (CRUD)
+
+- tests/: Unit tests for routes and functionality
+  - conftest.py: Pytest configuration with test database fixtures
+  - test_todo_router.py: Tests for Todo endpoints
+  - test_tag_router.py: Tests for Tag endpoints
+
+- main.py: FastAPI app instance, registers routers, includes CORS middleware
+
+- TAGS_API.md: Detailed Tags API documentation
+- TAGS_IMPLEMENTATION.md: Tags implementation details and architecture
+- TAGS_HEBREW_SUMMARY.md: Hebrew summary of Tags system
+
+Frontend (frontend/)
+
+- package.json / tsconfig.json: Vite + TypeScript setup
+- index.html: App root and Vite entry
+- src/main.tsx: React entry point
+- src/App.tsx: Top-level layout
+- src/components/: Reusable React components
+  - TodoForm.tsx: Form for creating/editing todos
+  - TodoItem.tsx: Individual todo display with actions
+  - TodoList.tsx: List of todos
+- src/hooks/useTodos.ts: Custom hook for todo state management
+- src/services/todoApi.ts: API client for backend communication
+- src/types/todo.ts: TypeScript types and interfaces
+- src/config/api.ts: API configuration
 
 Run instructions
 
-- Backend: cd backend; python -m venv .venv; .venv\Scripts\Activate (PowerShell: .\.venv\Scripts\Activate.ps1); pip install -r requirements.txt; uvicorn app.main:app --reload --port 8000
-- Frontend: cd frontend; npm install; npm run dev (runs at http://localhost:5173)
+- Backend: 
+  cd backend
+  python -m venv .venv
+  source .venv/bin/activate  # on Windows: .\.venv\Scripts\Activate
+  pip install -e .[dev]  # or: pip install -r requirements.txt
+  alembic upgrade head  # Run migrations
+  uvicorn main:app --reload --port 8000
+
+- Frontend: 
+  cd frontend
+  npm install
+  npm run dev  # runs at http://localhost:5173
 
 Notes
 
-- Backend uses sync SQLAlchemy and a simple SQLite file `todos.db` in the backend folder.
-- API base URL: http://localhost:8000/todos
-- Frontend expects backend to be running. CORS: for local development you may enable CORS in FastAPI if needed (not included here for brevity). To enable CORS, install `fastapi[all]` or `starlette` and add middleware.
+- Backend uses SQLAlchemy ORM with PostgreSQL (or SQLite for development)
+- Database is managed with Alembic for migrations
+- API base URL: http://localhost:8000
+- CORS is enabled for local development (localhost:5173)
+- Todos have many-to-many relationship with Tags
+- Each Tag can be associated with multiple Todos
 
-Next steps (optional):
+Backend Features
 
-- Add CORS middleware in backend if calling from browser causes CORS errors.
-- Add validation, edit/complete endpoints, and basic tests.
+✅ Complete CRUD operations for Todos and Tags
+✅ Many-to-many relationship between Todos and Tags
+✅ Layered architecture (Repository → Service → Router)
+✅ Pydantic schema validation
+✅ Database migrations with Alembic
+✅ Comprehensive error handling
+✅ Unit tests with pytest
+✅ Automatic API documentation at /docs
+
+Tags API Endpoints
+
+GET /tags - Get all tags
+POST /tags - Create new tag
+GET /tags/{id} - Get specific tag
+PUT /tags/{id} - Update tag
+DELETE /tags/{id} - Delete tag
+
+POST /todos/{todo_id}/tags/{tag_id} - Add tag to todo
+DELETE /todos/{todo_id}/tags/{tag_id} - Remove tag from todo
+
+Example: Creating a todo with tags
+
+1. Create tags:
+   POST /tags {"name": "urgent", "description": "Urgent tasks"}
+   POST /tags {"name": "work", "description": "Work related"}
+
+2. Create todo:
+   POST /todos {"title": "Complete report", "description": "Q4 report"}
+
+3. Add tags to todo:
+   POST /todos/1/tags/1
+   POST /todos/1/tags/2
+
+4. Get todo with tags:
+   GET /todos/1
+
+Next steps (optional)
+
+- Add tag filtering to frontend (filter todos by tags)
+- Add tag selection UI in todo creation form
+- Add tag recommendations based on todo title
+- Implement tag search functionality

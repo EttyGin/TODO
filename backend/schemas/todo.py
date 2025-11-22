@@ -8,4 +8,12 @@ class TodoSchema(BaseModel):
     title: str
     description: str | None = None
     completed: bool = False
-    tag: str | None = None
+    tags: list["TagSchema"] = []
+
+
+class TagSchema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
+    id: int | None = None
+    name: str
+    description: str | None = None

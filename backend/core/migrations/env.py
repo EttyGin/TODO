@@ -7,8 +7,9 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# ייבוא של Base מהמודלים שלך
+# ייבוא של Base ומודלים
 from models.todo import Base
+from models.tag import Tag
 from core.config import settings
 
 # metadata שה-Alembic צריך

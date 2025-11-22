@@ -5,12 +5,14 @@ Handles validation, repository calls, and error handling.
 
 from sqlalchemy.orm import Session
 from repositories.todo_repository import TodoRepository
+from repositories.tag_repository import TagRepository
 from schemas.todo import TodoSchema
 
 
 class TodoService:
     def __init__(self, db: Session):
         self.repo = TodoRepository(db)
+        self.tag_repo = TagRepository(db)
 
     def get_all_todos(self):
         """Return all todos."""
@@ -27,7 +29,6 @@ class TodoService:
         """Create a new todo."""
         return self.repo.create(todo_in)
 
-
     def update_todo(self, todo_id: int, todo_in: TodoSchema):
         """Update an existing todo."""
         return self.repo.update(todo_id, todo_in)
@@ -35,3 +36,14 @@ class TodoService:
     def delete_todo(self, todo_id: int):
         """Delete a todo."""
         return self.repo.delete(todo_id)
+
+    def add_tag_to_todo(self, todo_id: int, tag_id: int):
+        """Add a tag to a todo."""
+        tag = self.tag_repo.get_by_id(tag_id)
+        if not tag:
+            raise ValueError(f"Tag with id {tag_id} not found")
+        return self.repo.add_tag_to_todo(todo_id, tag)
+
+    def remove_tag_from_todo(self, todo_id: int, tag_id: int):
+        """Remove a tag from a todo."""
+        return self.repo.remove_tag_from_todo(todo_id, tag_id)

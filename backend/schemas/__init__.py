@@ -1,1 +1,2 @@
-from .todo import TodoSchema
+from .todo import TodoSchema, TagSchema
+from .tag import TagDetailSchema

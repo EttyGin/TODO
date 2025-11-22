@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { API_CONFIG } from '../config/api'
-import type { Todo } from '../types'
+import type { Todo, Tag } from '../types'
 
 const api = axios.create({
   baseURL: API_CONFIG.baseURL,
@@ -32,5 +32,40 @@ export const todoApi = {
 
   delete: async (id: number): Promise<void> => {
     await api.delete(`${API_CONFIG.endpoints.todos}/${id}`)
+  },
+
+  addTag: async (todoId: number, tagId: number): Promise<Todo> => {
+    const response = await api.post(`${API_CONFIG.endpoints.todos}/${todoId}/tags/${tagId}`)
+    return response.data
+  },
+
+  removeTag: async (todoId: number, tagId: number): Promise<void> => {
+    await api.delete(`${API_CONFIG.endpoints.todos}/${todoId}/tags/${tagId}`)
+  },
+}
+
+export const tagApi = {
+  getAll: async (): Promise<Tag[]> => {
+    const response = await api.get('/tags')
+    return response.data
+  },
+
+  getById: async (id: number): Promise<Tag> => {
+    const response = await api.get(`/tags/${id}`)
+    return response.data
+  },
+
+  create: async (tag: Omit<Tag, 'id'>): Promise<Tag> => {
+    const response = await api.post('/tags', tag)
+    return response.data
+  },
+
+  update: async (id: number, tag: Omit<Tag, 'id'>): Promise<Tag> => {
+    const response = await api.put(`/tags/${id}`, tag)
+    return response.data
+  },
+
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/tags/${id}`)
   },
 }

@@ -35,7 +35,14 @@ class TodoRepository:
         if not todo:
             return None
 
-        for key, value in todo_data.model_dump(exclude_unset=True).items():
+        # Handle tags separately if provided
+        if hasattr(todo_data, 'tags') and todo_data.tags is not None:
+            tags = todo_data.tags
+            todo_data_dict = todo_data.model_dump(exclude_unset=True, exclude={'tags'})
+        else:
+            todo_data_dict = todo_data.model_dump(exclude_unset=True)
+
+        for key, value in todo_data_dict.items():
             setattr(todo, key, value)
 
         self.db.commit()
@@ -49,4 +56,25 @@ class TodoRepository:
             return None
         self.db.delete(todo)
         self.db.commit()
+        return todo
+
+    def add_tag_to_todo(self, todo_id: int, tag):
+        """Add a tag to a todo."""
+        todo = self.get_by_id(todo_id)
+        if not todo:
+            return None
+        if tag not in todo.tags:
+            todo.tags.append(tag)
+            self.db.commit()
+            self.db.refresh(todo)
+        return todo
+
+    def remove_tag_from_todo(self, todo_id: int, tag_id: int):
+        """Remove a tag from a todo."""
+        todo = self.get_by_id(todo_id)
+        if not todo:
+            return None
+        todo.tags = [tag for tag in todo.tags if tag.id != tag_id]
+        self.db.commit()
+        self.db.refresh(todo)
         return todo

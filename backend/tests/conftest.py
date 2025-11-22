@@ -9,8 +9,9 @@ from sqlalchemy.orm import sessionmaker
 from main import app
 from core.db import Base, get_db
 
-# ⚠️ חשוב: ייבוא המודל כדי שיירשם ב-Base
+# ⚠️ חשוב: ייבוא המודלים כדי שיירשמו ב-Base
 from models.todo import Todo
+from models.tag import Tag
 
 # מסד נתונים זמני בזיכרון
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
@@ -48,3 +49,7 @@ def client(test_db):
         yield test_client
     
     app.dependency_overrides.clear()
+
+
+# Alias for compatibility
+db = test_db
