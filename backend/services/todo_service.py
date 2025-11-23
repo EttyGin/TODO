@@ -31,19 +31,31 @@ class TodoService:
 
     def update_todo(self, todo_id: int, todo_in: TodoSchema):
         """Update an existing todo."""
-        return self.repo.update(todo_id, todo_in)
+        result = self.repo.update(todo_id, todo_in)
+        if not result:
+            raise ValueError(f"Todo with id {todo_id} not found")
+        return result
 
     def delete_todo(self, todo_id: int):
         """Delete a todo."""
-        return self.repo.delete(todo_id)
+        result = self.repo.delete(todo_id)
+        if not result:
+            raise ValueError(f"Todo with id {todo_id} not found")
+        return result
 
     def add_tag_to_todo(self, todo_id: int, tag_id: int):
         """Add a tag to a todo."""
         tag = self.tag_repo.get_by_id(tag_id)
         if not tag:
             raise ValueError(f"Tag with id {tag_id} not found")
-        return self.repo.add_tag_to_todo(todo_id, tag)
+        result = self.repo.add_tag_to_todo(todo_id, tag)
+        if not result:
+            raise ValueError(f"Todo with id {todo_id} not found")
+        return result
 
     def remove_tag_from_todo(self, todo_id: int, tag_id: int):
         """Remove a tag from a todo."""
-        return self.repo.remove_tag_from_todo(todo_id, tag_id)
+        result = self.repo.remove_tag_from_todo(todo_id, tag_id)
+        if not result:
+            raise ValueError(f"Todo with id {todo_id} not found")
+        return result

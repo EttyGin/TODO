@@ -1,6 +1,7 @@
 import { Container, Title, Box, Alert, Loader, Center } from '@mantine/core'
 import { TodoForm, TodoList } from './components'
 import { useTodos } from './hooks'
+import './App.css'
 
 function App() {
   const { todos, loading, error, addTodo, toggleTodo, deleteTodo, editTodo } = useTodos()
@@ -25,7 +26,7 @@ function App() {
             {error}
           </Alert>
         )}
-        
+
         <TodoForm onAdd={addTodo} />
 
         {loading ? (

@@ -9,8 +9,6 @@ class TagSchema(BaseModel):
     
     id: int | None = None
     name: str
-    description: str | None = None
-
 
 class TagDetailSchema(TagSchema):
     """Detailed tag schema with related todos."""

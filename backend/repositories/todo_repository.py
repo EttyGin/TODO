@@ -3,7 +3,7 @@ Repository layer for Todo model.
 Handles database operations (CRUD) for Todo items.
 """
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from models import Todo
 from schemas import TodoSchema
 
@@ -13,12 +13,12 @@ class TodoRepository:
         self.db = db
 
     def get_all(self):
-        """Return all todos."""
-        return self.db.query(Todo).all()
+        """Return all todos with their tags eager loaded."""
+        return self.db.query(Todo).options(joinedload(Todo.tags)).all()
 
     def get_by_id(self, todo_id: int):
-        """Return a single todo by ID."""
-        return self.db.query(Todo).filter(Todo.id == todo_id).first()
+        """Return a single todo by ID with tags eager loaded."""
+        return self.db.query(Todo).options(joinedload(Todo.tags)).filter(Todo.id == todo_id).first()
 
     def create(self, todo_data: TodoSchema):
         """Create a new todo."""

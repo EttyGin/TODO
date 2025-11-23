@@ -6,7 +6,7 @@ Defines all endpoints related to Tag management.
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from core.db import get_db
-from schemas import TagSchema, TagDetailSchema
+from schemas.tag import TagSchema, TagDetailSchema
 from services import TagService
 
 router = APIRouter(prefix="/tags", tags=["tags"])
