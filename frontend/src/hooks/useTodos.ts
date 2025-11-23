@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import type { Todo } from '../types'
+import type { Todo, Tag } from '../types'
 import { todoApi } from '../services'
 
 export function useTodos() {
@@ -26,10 +26,14 @@ export function useTodos() {
     }
   }
 
-  const addTodo = async (title: string) => {
+  const addTodo = async (title: string, tags?: Tag[]) => {
     try {
       setError(null)
-      const newTodo = await todoApi.create({ title, completed: false })
+      const newTodo = await todoApi.create({
+        title,
+        completed: false,
+        tags: tags && tags.length > 0 ? tags : []
+      })
       setTodos([newTodo, ...todos])
     } catch (err) {
       setError('Failed to add todo')
@@ -45,7 +49,8 @@ export function useTodos() {
 
       const updated = await todoApi.update(id, {
         title: todo.title,
-        completed: !todo.completed
+        completed: !todo.completed,
+        tags: todo.tags
       })
 
       setTodos(todos.map(t => t.id === id ? updated : t))
@@ -74,7 +79,8 @@ export function useTodos() {
 
       const updated = await todoApi.update(id, {
         title: newTitle,
-        completed: todo.completed
+        completed: todo.completed,
+        tags: todo.tags
       })
 
       setTodos(todos.map(t => t.id === id ? updated : t))

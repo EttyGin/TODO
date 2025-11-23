@@ -22,9 +22,31 @@ class TodoRepository:
 
     def create(self, todo_data: TodoSchema):
         """Create a new todo."""
-        todo = Todo(**todo_data.model_dump(exclude_unset=True))
+        # Separate tags from todo data to handle them correctly
+        todo_dict = todo_data.model_dump(exclude_unset=True, exclude={'tags'})
+        tags_data = todo_data.tags if hasattr(todo_data, 'tags') else []
         
+        # Create todo without tags first
+        todo = Todo(**todo_dict)
         self.db.add(todo)
+        self.db.flush()  # Flush to get the todo ID
+        
+        # Add tags if provided and they have IDs
+        if tags_data:
+            from models import Tag
+            for tag_item in tags_data:
+                # Handle both dict and Tag object formats
+                if isinstance(tag_item, dict):
+                    tag_id = tag_item.get('id')
+                else:
+                    tag_id = getattr(tag_item, 'id', None)
+                
+                if tag_id:
+                    # Fetch the actual Tag object from DB
+                    tag = self.db.query(Tag).filter(Tag.id == tag_id).first()
+                    if tag and tag not in todo.tags:
+                        todo.tags.append(tag)
+        
         self.db.commit()
         self.db.refresh(todo)
         return todo
@@ -36,14 +58,31 @@ class TodoRepository:
             return None
 
         # Handle tags separately if provided
-        if hasattr(todo_data, 'tags') and todo_data.tags is not None:
-            tags = todo_data.tags
-            todo_data_dict = todo_data.model_dump(exclude_unset=True, exclude={'tags'})
-        else:
-            todo_data_dict = todo_data.model_dump(exclude_unset=True)
+        tags_data = getattr(todo_data, 'tags', None)
+        todo_data_dict = todo_data.model_dump(exclude_unset=True, exclude={'tags'})
 
+        # Update basic fields
         for key, value in todo_data_dict.items():
             setattr(todo, key, value)
+
+        # Update tags if provided
+        if tags_data is not None:
+            from models import Tag
+            # Clear existing tags
+            todo.tags.clear()
+            
+            # Add new tags
+            for tag_item in tags_data:
+                # Handle both dict and Tag object formats
+                if isinstance(tag_item, dict):
+                    tag_id = tag_item.get('id')
+                else:
+                    tag_id = getattr(tag_item, 'id', None)
+                
+                if tag_id:
+                    tag = self.db.query(Tag).filter(Tag.id == tag_id).first()
+                    if tag and tag not in todo.tags:
+                        todo.tags.append(tag)
 
         self.db.commit()
         self.db.refresh(todo)

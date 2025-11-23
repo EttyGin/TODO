@@ -1,10 +1,16 @@
 import { Container, Title, Box, Alert, Loader, Center } from '@mantine/core'
 import { TodoForm, TodoList } from './components'
 import { useTodos } from './hooks'
+import { useTags } from './hooks'
 import './App.css'
 
 function App() {
   const { todos, loading, error, addTodo, toggleTodo, deleteTodo, editTodo } = useTodos()
+  const { tags, createTag } = useTags()
+
+  const handleCreateTag = async (tagName: string) => {
+    return createTag({ name: tagName })
+  }
 
   return (
     <Box
@@ -27,7 +33,11 @@ function App() {
           </Alert>
         )}
 
-        <TodoForm onAdd={addTodo} />
+        <TodoForm
+          onAdd={addTodo}
+          availableTags={tags}
+          onCreateTag={handleCreateTag}
+        />
 
         {loading ? (
           <Center py={40}>
